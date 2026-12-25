@@ -1,0 +1,5 @@
+﻿requested,substitute,n_each,accepted_correct,flagged_arithmetic,flagged_wrong_operator
++,-,100,100,100,0
+-,+,100,100,100,0
+*,/,100,100,100,0
+/,*,100,100,100,0

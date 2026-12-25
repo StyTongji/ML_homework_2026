@@ -1,0 +1,10 @@
+﻿input,route,n,correct,coverage_pct,accuracy_pct,full_only,variant_only
+full,read,1000,28,85.6,2.8000000000000003,0,0
+full,loc,1000,17,84.0,1.7000000000000002,0,0
+full,both,1000,23,94.89999999999999,2.3,0,0
+body_numbers,read,1000,18,83.89999999999999,1.7999999999999998,14,4
+body_numbers,loc,1000,15,83.7,1.5,3,1
+body_numbers,both,1000,19,94.3,1.9,5,1
+body,read,1000,18,84.2,1.7999999999999998,14,4
+body,loc,1000,15,82.5,1.5,3,1
+body,both,1000,19,93.89999999999999,1.9,5,1

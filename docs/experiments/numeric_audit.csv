@@ -1,0 +1,5 @@
+﻿dataset,n,bank,first_correct,oracle_any_correct,abs_difference
+SVAMP,1000,23837,23,56,234
+MathQA_numeric_subset,2783,23837,1339,1473,45
+SVAMP,1000,1001,73,195,234
+MathQA_numeric_subset,2783,1001,92,123,45

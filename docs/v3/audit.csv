@@ -1,0 +1,7 @@
+﻿split,group,n,neural_top1,gold_formula_solves,top1_but_wrong
+dev,all,4475,3645,2548,1344
+dev,seen,3359,3211,1918,1132
+dev,unseen,1116,434,630,212
+test,all,2985,2455,1694,916
+test,seen,2269,2163,1278,777
+test,unseen,716,292,416,139

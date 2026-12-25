@@ -4,6 +4,22 @@
 
 [实验报告](docs/实验报告.pdf) · [答辩幻灯片](docs/答辩.pdf) · [实验结果](docs/results/)
 
+## Qwen2.5-Math-1.5B-Instruct 与 DQN 调度消融
+
+[第四轮复现说明](docs/v4/README.md) · [全量测试](docs/v4/test_summary.csv) · [选项偏好校正](docs/v4/choice_bias.csv) · [推理长度对照](docs/v4/budget.png) · [配对置信区间](docs/v4/budget_contrasts.csv)
+
+保留四个 Agent 和三次调度预算，仅在原求解器未给出答案时调用 Qwen。MathQA 全部 2,985 题上，带动作约束的 Dueling DQN 原始准确率为 56.79%，192 token 回退为 62.71%，探索性校正直接打分的选项偏好后为 64.92%。
+
+在固定随机抽取的 256 题上，回退生成上限从 192 提至 768 token 后，准确率从 66.41% 提至 79.69%。同一子集上固定规则搭配长推理也达到 79.69%。这一抽样结果不能代表全量测试成绩。
+
+## 预训练编码器、神经求解器和 Double / Dueling DQN
+
+[第三轮运行说明](docs/v3/README.md) · [实验对比图](docs/v3/comparison.png) · [组件消融](docs/v3/isolation.csv) · [调度对照](docs/v3/summary.csv)
+
+## 扩展实验
+
+[第二轮实验入口](docs/experiments/README.md) · [5 个种子的对照结果](docs/experiments/summary.csv) · [比较图](docs/experiments/tradeoffs.png)。本页原有结果对应首轮 3 个种子。
+
 ## 快速演示
 
 建议在 Python 3.12 或 3.13 的虚拟环境中运行。只需 CPU，无需外部大模型服务。

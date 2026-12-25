@@ -1,0 +1,7 @@
+﻿name,n,answered,correct
+lex,1000,1000,31
+dense,1000,1000,27
+guided,1000,1000,28
+neural,1000,1000,88
+left,1000,1000,70
+right,1000,1000,49

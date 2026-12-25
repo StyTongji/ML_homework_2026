@@ -59,16 +59,45 @@ class Session:
                     diagnosed=int(3 in self.used),route='→'.join(NAMES[i] for i in self.actions),
                     used=''.join(map(str,self.used)),topic=self.x['topic'],diff=self.x['diff'])
 
-def model():
-    return nn.Sequential(nn.Linear(15,64),nn.ReLU(),nn.Linear(64,64),nn.ReLU(),nn.Linear(64,4))
+class DuelingQ(nn.Module):
+    """Shared trunk, separate state-value and centered advantage heads."""
+    def __init__(self, trunk, width, outputs):
+        super().__init__()
+        self.trunk=trunk
+        self.value=nn.Linear(width,1)
+        self.advantage=nn.Linear(width,outputs)
 
-def train(data,seed,capacity,period):
+    def forward(self,x):
+        z=self.trunk(x)
+        a=self.advantage(z)
+        return self.value(z)+a-a.mean(dim=-1,keepdim=True)
+
+
+@torch.no_grad()
+def bootstrap(net,tgt,states,double):
+    values=tgt(states)
+    if double:
+        action=net(states).argmax(1,keepdim=True)
+        return values.gather(1,action).squeeze(1)
+    return values.amax(1)
+
+
+def model(hidden=(64,64), outputs=4, dueling=False):
+    layers = []
+    size = 15
+    for width in hidden:
+        layers.extend([nn.Linear(size,width),nn.ReLU()])
+        size = width
+    if dueling: return DuelingQ(nn.Sequential(*layers),size,outputs)
+    return nn.Sequential(*layers,nn.Linear(size,outputs))
+
+def train(data,seed,capacity,period,hidden=(64,64),lr=.001,*,double=False,dueling=False):
     torch.manual_seed(seed)
     rng=np.random.default_rng(seed)
     draw=np.random.default_rng(seed+1000)
-    net,tgt=model(),model()
+    net,tgt=model(hidden,dueling=dueling),model(hidden,dueling=dueling)
     tgt.load_state_dict(net.state_dict())
-    opt=torch.optim.Adam(net.parameters(),lr=.001)
+    opt=torch.optim.Adam(net.parameters(),lr=lr)
     memory=np.empty((capacity,33),np.float32)
     logs=[]
     n=updates=0
@@ -90,7 +119,7 @@ def train(data,seed,capacity,period):
                 batch=torch.from_numpy(memory[draw.integers(min(n,capacity),size=64)])
                 q=net(batch[:,:15]).gather(1,batch[:,15:16].long()).squeeze(1)
                 with torch.no_grad():
-                    y=batch[:,16]+.95*(1-batch[:,17])*tgt(batch[:,18:]).amax(1)
+                    y=batch[:,16]+.95*(1-batch[:,17])*bootstrap(net,tgt,batch[:,18:],double)
                 loss=nn.functional.smooth_l1_loss(q,y)
                 opt.zero_grad()
                 loss.backward()
