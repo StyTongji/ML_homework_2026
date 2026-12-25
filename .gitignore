@@ -1,0 +1,37 @@
+# MathQA and derived caches
+/data/
+*.zip
+
+# Generated training files. Keep the one checkpoint used by demo.py.
+/results/*
+!/results/main_13.pt
+
+# Local environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+*.log
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.aws/
+.codex/
+.agents/
+*.pem
+*.key
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Internal teaching and rehearsal materials
+五人分工与验收.*
+五人汇报提纲.*
+~$*
+.~lock.*

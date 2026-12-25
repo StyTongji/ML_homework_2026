@@ -1,0 +1,62 @@
+# 学科教育答疑智能体 · MathQA 与 DQN 调度
+
+机器学习课程题目 13。每道题有三次调用机会，调度器从读题理解、知识点定位、分步解题和错题诊断四个角色中选择下一步。学生端提供中文提示，把最后一步留给学生。
+
+[实验报告](docs/实验报告.pdf) · [答辩幻灯片](docs/答辩.pdf) · [实验结果](docs/results/)
+
+## 快速演示
+
+建议在 Python 3.12 或 3.13 的虚拟环境中运行。只需 CPU，无需外部大模型服务。
+
+```bash
+python -m pip install -r requirements.txt
+python -m unittest -v
+python demo.py
+```
+
+仓库带有演示权重 `results/main_13.pt`。第一次演示会下载 [MathQA 官方数据包](https://math-qa.github.io/math-QA/data/MathQA.zip) 并校验 SHA-256。离线运行时请提前将原始压缩包放在 `data/MathQA.zip`，无需解压。数据来源见 [MathQA 项目](https://math-qa.github.io/math-QA/) 和 [Amini 等，NAACL 2019](https://aclanthology.org/N19-1245/)。
+
+替换题目时需同时提供英文题干、五个选项和一条可选的试算等式。无试算时传入 `--attempt ""`。
+
+```bash
+python demo.py --question "60 is what percent of 150 ?" --options "a ) 10 , b ) 20 , c ) 30 , d ) 40 , e ) 50" --attempt "60 / 150 = 0.6"
+```
+
+## 从头复现
+
+从项目根目录按顺序执行。完整验证依赖训练生成的逐题记录和所有模型权重。
+
+```bash
+python prepare.py
+python run.py
+python analyze.py
+python verify.py
+python architecture.py
+```
+
+| 文件 | 作用 |
+|---|---|
+| [prepare.py](prepare.py) | 校验原始数据，生成训练、验证、测试三个缓存 |
+| [agents.py](agents.py) | 两路 TF-IDF 检索、公式执行、单步诊断和讲解 |
+| [scheduler.py](scheduler.py) | 三步调度环境、奖励、DQN、经验回放及目标网络 |
+| [run.py](run.py) | 训练 5 组配置 × 3 个随机种子，评估两条固定规则 |
+| [analyze.py](analyze.py) | 生成曲线、配对胜负、分组和错题统计 |
+| [verify.py](verify.py) | 重放保存的策略，核对逐题结果并汇总消融 |
+| [architecture.py](architecture.py) | 独立比较五种检索候选分配方式 |
+| [demo.py](demo.py) 和 [test_project.py](test_project.py) | 交互示例和单元测试 |
+
+训练默认启动 4 个进程。内存有限时可在 Linux 上使用 `WORKERS=1 python run.py`。绘图默认使用 Noto Sans CJK JP 字体，可在 `analyze.py` 调整。每次运行将覆盖 `results/` 下同名文件，包括演示权重。提交修改时留意该权重是否需要更新。
+
+## 参考结果
+
+[报告对应的静态结果](docs/results/) 与重新运行生成的 `results/` 分开存放。下表中准确率分母为对应划分的全部题目，未答计错。
+
+| 实验 | 评测数据 | 结果 |
+|---|---|---|
+| [固定规则与 DQN](docs/results/summary.csv) | 测试集 2,985 题 | 规则 R 为 52.33%，主配置 DQN 三次训练均值为 52.14% |
+| [回放容量与目标网络更新间隔](docs/results/ablation.csv) | 测试集 2,985 题 | 主配置平均错配 7 次，更新间隔为 500 时平均错配 159.3 次 |
+| [候选分配](docs/results/architecture_summary.csv) | 验证集 4,475 题 | 仅读题取 12 条为 53.32%，两路各取 6 条为 52.49% |
+
+![DQN 的平均回报和损失曲线](docs/results/training.png)
+
+检索库含 23,837 题，调度训练集含 6,000 题。诊断使用模拟试算，只校验单步四则运算。讲解结构分衡量内容完整性，不能代表真实学生学习效果。调试中曾根据测试集案例修复重复选项标记，结果按探索性课程实验解读。

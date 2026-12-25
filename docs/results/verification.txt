@@ -1,0 +1,7 @@
+dev 4475 questions, 17 policies verified
+test 2985 questions, 17 policies verified
+Retrospective upper bound: 1571 / 2985 = 0.5262981574539364
+period 500, seed 13 Counter({'定位→解题→诊断': 4, '定位→解题→读题': 2})
+period 500, seed 42 Counter({'读题→解题→读题': 17, '读题→解题→定位': 7, '读题→解题→解题': 1})
+period 500, seed 87 Counter({'定位→解题→读题': 423, '定位→解题→诊断': 13, '定位→定位→诊断': 7, '定位→定位→解题': 4})
+All checks passed.
