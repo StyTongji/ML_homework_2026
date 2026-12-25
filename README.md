@@ -4,6 +4,14 @@
 
 [实验报告](docs/实验报告.pdf) · [答辩幻灯片](docs/答辩.pdf) · [实验结果](docs/results/)
 
+## 第五轮 · Qwen 长推理预算消融
+
+[复现说明](docs/v5/README.md) · [结果汇总](docs/v5/summary.csv) · [配对置信区间](docs/v5/contrasts.csv) · [逐题记录](docs/v5/replay.csv)
+
+在同一批 256 道 MathQA 抽样测试题上，Dueling DQN + Qwen 的准确率从 768 tokens 的 80.86%（207/256）升至 1,536 tokens 的 81.25%（208/256）。差值为 0.39 个百分点，95% 置信区间为 −0.79 至 +1.59 个百分点。固定规则搭配 Qwen 在各档的平均准确率均与 DQN 相同。
+
+全部题目在 1,536 tokens 内生成结束，延长至 2,048 tokens 没有改变答案。第五轮统一批大小重新生成，比较推理长度时请使用本轮的 768 tokens 基线。上述结果仅适用于抽样测试。
+
 ## Qwen2.5-Math-1.5B-Instruct 与 DQN 调度消融
 
 [第四轮复现说明](docs/v4/README.md) · [全量测试](docs/v4/test_summary.csv) · [选项偏好校正](docs/v4/choice_bias.csv) · [推理长度对照](docs/v4/budget.png) · [配对置信区间](docs/v4/budget_contrasts.csv)
