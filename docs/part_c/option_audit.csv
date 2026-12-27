@@ -1,0 +1,3 @@
+﻿split,n,old_gold_opt_ok,old_gold_opt_pct,new_gold_opt_ok,new_gold_opt_pct,gained,old_gold_formula_exec,new_gold_formula_exec,gained_formula_exec,rec_list_format,rec_colon_ratio,rec_mixed_fraction,rec_unit_power,rec_other
+dev,4475,4102,91.66,4390,98.1,288,4387,4439,52,104,147,11,26,0
+test,2985,2783,93.23,2931,98.19,148,2920,2953,33,62,60,10,16,0
