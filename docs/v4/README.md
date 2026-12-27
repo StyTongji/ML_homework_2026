@@ -1,23 +1,25 @@
 # Qwen 数学求解器消融复现
 
-在仓库根目录运行。沿用 V3 的 MathQA 数据划分、四个 Agent、15 维状态和三次动作预算。使用 V3 的三份环境缓存和 20 个调度器权重。如需从头生成，先按 docs/v3/README.md 运行至 eval_v3.py。推理使用支持 BF16 的 CUDA 显卡，下载使用 curl 和 Python 3.13。
+[本轮代码](../../experiments/v4/) · [各轮入口](../../experiments/README.md)
+
+在仓库根目录运行。沿用 V3 的 MathQA 数据划分、四个 Agent、15 维状态和三次动作预算。使用 V3 的三份环境缓存和 20 个调度器权重。如需从头生成，先按 [第三轮说明](../v3/README.md) 运行至 `python3 -m experiments.v3.evaluate`。推理使用支持 BF16 的 CUDA 显卡，下载使用 curl 和 Python 3.13。
 
 ```bash
 python3 -m pip install -r requirements-v3.txt
-python3 fetch_math.py
+python3 -m tutor.qwen.download
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1
-python3 qwen_v4.py
-python3 hybrid_v4.py
-python3 eval_v4.py
-python3 check_v4.py
-python3 bias_v4.py
-python3 budget_v4.py
-python3 budget_check_v4.py
-python3 plot_v4.py
+python3 -m experiments.v4.infer
+python3 -m experiments.v4.train
+python3 -m experiments.v4.evaluate
+python3 -m experiments.v4.check
+python3 -m experiments.v4.bias
+python3 -m experiments.v4.budget
+python3 -m experiments.v4.check_budget
+python3 -m experiments.v4.plot
 python3 -m unittest -q
 ```
 
-已有预测和权重时，可直接运行 eval_v4.py 和 plot_v4.py 重算统计与作图。prepare.load 在缺失 MathQA.zip 时会下载并校验。check_v4.py 还需本地分词器以重建每条输入的哈希。首次运行 fetch_math.py 会下载约 3.1 GB 权重并校验哈希。模型固定为 Qwen/Qwen2.5-Math-1.5B-Instruct，版本见 fetch_math.py。更换模型、模板或推理设置后，请另存旧预测并使用空的 results/v4 目录。
+已有预测和权重时，可直接运行 `python3 -m experiments.v4.evaluate` 和 `python3 -m experiments.v4.plot` 重算统计与作图。`tutor.prepare.load` 在缺失 MathQA.zip 时会下载并校验。`python3 -m experiments.v4.check` 还需本地分词器以重建每条输入的哈希。首次运行 `python3 -m tutor.qwen.download` 会下载约 3.1 GB 权重并校验哈希。模型固定为 Qwen/Qwen2.5-Math-1.5B-Instruct，版本见 [下载脚本](../../tutor/qwen/download.py)。更换模型、模板或推理设置后，请另存旧预测并使用空的 results/v4 目录。
 
 ## 读表
 

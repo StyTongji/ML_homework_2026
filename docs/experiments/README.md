@@ -1,31 +1,33 @@
 # 第二轮实验运行记录
 
+[本轮代码](../../experiments/v2/) · [各轮入口](../../experiments/README.md)
+
 保留原版训练脚本、权重与报告。下列命令都从仓库根目录运行。首轮 3 个种子，第二轮 5 个种子，请勿混用。新增权重、曲线和逐题数据写入 `results/v2/`，汇总写入 `docs/experiments/`。
 
 ```bash
 python -m pip install -r requirements.txt
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 WORKERS=5
 python -m unittest -v
-python prepare.py
-python scale.py
-python expand.py
-python routing.py
-python stabilize.py
-python compare_v2.py
-python probes.py
-python plot_v2.py
-python demo_v2.py --method mask12 --seed 13
+python -m tutor.prepare
+python -m experiments.v2.scale
+python -m experiments.v2.expand
+python -m experiments.v2.routing
+python -m experiments.v2.stabilize
+python -m experiments.v2.evaluate
+python -m experiments.v2.probes
+python -m experiments.v2.plot
+python -m experiments.v2.demo --method mask12 --seed 13
 ```
 
-使用本轮实验压缩包时已包含 65 份权重和原始预测，可执行 prepare.py 后用 expand.build 仅重建扩展缓存，再执行 compare_v2.py，无需重新训练。
+将本轮实验压缩包中的缓存和结果放入当前仓库后，已有 65 份权重和原始预测，可执行 `python3 -m tutor.prepare` 后用 `python3 -m experiments.v2.expand --cache-only` 仅重建扩展缓存，再执行 `python3 -m experiments.v2.evaluate`，无需重新训练。
 
 ```bash
-python prepare.py
-python -c 'from expand import build; build()'
-python compare_v2.py
+python -m tutor.prepare
+python -m experiments.v2.expand --cache-only
+python -m experiments.v2.evaluate
 ```
 
-`demo_v2.py --method ruleR12` 无需权重。大模型演示使用 `--method d256`、`--method deep` 或 `--method mask12`。预设种子 13，选择第一组以避免挑分。首次获取 MathQA 需要联网，probes.py 另下载 [SVAMP 原始文件](https://github.com/arkilpatel/SVAMP/blob/main/SVAMP.json)，两个数据源均校验 SHA-256。绘图字体为 Noto Sans CJK JP。
+`python -m experiments.v2.demo --method ruleR12` 无需权重。大模型演示使用 `--method d256`、`--method deep` 或 `--method mask12`。预设种子 13，选择第一组以避免挑分。首次获取 MathQA 需要联网，`python3 -m experiments.v2.probes` 另下载 [SVAMP 原始文件](https://github.com/arkilpatel/SVAMP/blob/main/SVAMP.json)，两个数据源均校验 SHA-256。绘图字体为 Noto Sans CJK JP。
 
 ## 配置及公平性
 

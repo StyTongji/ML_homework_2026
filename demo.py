@@ -1,8 +1,11 @@
 """交互演示。只输出提示，标准答案及内部选项仅用于离线评测。"""
 import argparse
-from agents import Reader,Locator,prepare,explain,NAMES
-from scheduler import Session,model,torch
-from prepare import load
+
+import torch
+from tutor.agents import Locator, NAMES, Reader, explain, prepare
+from tutor.prepare import load
+from tutor.scheduler import Session, model
+
 
 def tutor(item,net):
     s=Session(item)

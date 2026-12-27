@@ -1,5 +1,7 @@
 # 第六轮实验 · MathQA 全量测试与按需推理
 
+[本轮代码](../../experiments/v6/) · [各轮入口](../../experiments/README.md)
+
 本轮把两个决策分开。原有带动作约束的 Dueling DQN 决定三次 Agent 调用，解题 Agent 内部增加一个独立的 DQN，决定是否接受轻量解法、调用 Qwen 或继续推理。外层网络沿用第三轮权重，内层网络用本轮数据训练。所有测量都是离线回放。没有微调 Qwen。
 
 ## 本轮主要读数
@@ -62,27 +64,27 @@
 
 ## 本地复现
 
-首次运行需完成 [第三轮的数据与模型准备](../v3/README.md) 并执行 transfer_v3.py，使用 fetch_math.py 下载校验权重。环境沿用 requirements-v3.txt，实测为 Python 3.13、PyTorch 2.7.1+cu118、Transformers 4.57.6、RTX 4060 Laptop 8 GB。decode_v6.py 依赖该版本的 ATen FlashAttention 接口、CUDA Graph 和 BF16。无需安装外部推理服务。不同分批、浮点计算和断点位置可能改变贪心解码结果。
+首次运行需完成 [第三轮的数据与模型准备](../v3/README.md) 并执行 `python3 -m experiments.v3.transfer`，使用 `python3 -m tutor.qwen.download` 下载校验权重。环境沿用 requirements-v3.txt，实测为 Python 3.13、PyTorch 2.7.1+cu118、Transformers 4.57.6、RTX 4060 Laptop 8 GB。[GPU 解码模块](../../tutor/qwen/decode.py) 依赖该版本的 ATen FlashAttention 接口、CUDA Graph 和 BF16。无需安装外部推理服务。不同分批、浮点计算和断点位置可能改变贪心解码结果。
 
 ```bash
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HF_HUB_OFFLINE=1 WORKERS=5
 python3 -m unittest -q
-python3 light_v6.py
-python3 diagnosis_v6.py
-python3 infer_v6.py
-python3 episodes_v6.py
-python3 train_v6.py
-python3 eval_v6.py
-python3 paths_v6.py
-python3 check_v6.py
-python3 plot_v6.py
-python3 check_decode_v6.py
-python3 transfer_v6.py
-python3 demo_v6.py --id 0
+python3 -m experiments.v6.light
+python3 -m experiments.v6.diagnosis
+python3 -m experiments.v6.infer
+python3 -m experiments.v6.episodes
+python3 -m experiments.v6.train
+python3 -m experiments.v6.evaluate
+python3 -m experiments.v6.paths
+python3 -m experiments.v6.check
+python3 -m experiments.v6.plot
+python3 -m experiments.v6.check_decode
+python3 -m experiments.v6.transfer
+python3 -m experiments.v6.demo --id 0
 ```
 
-infer_v6.py 按题号和提示词指纹续跑。模型、选项格式或解码实现改变时需另存原缓存后重建。已有第六轮 episodes 缓存、内层权重和训练曲线时，可以从 eval_v6.py 开始在 CPU 复算主表。check_v6.py 优先读取本地 V5 缓存，缺少时使用仓库中的 [V5 逐题记录](../v5/replay.csv) 复核跨轮差异。demo_v6.py 回放测试题，额外依赖 V3 环境及预测缓存，只输出提示和调度信息。当 Qwen 与原列式冲突时，演示隐藏原列式。
+`python3 -m experiments.v6.infer` 按题号和提示词指纹续跑。模型、选项格式或解码实现改变时需另存原缓存后重建。已有第六轮 episodes 缓存、内层权重和训练曲线时，可以从 `python3 -m experiments.v6.evaluate` 开始在 CPU 复算主表。`python3 -m experiments.v6.check` 优先读取本地 V5 缓存，缺少时使用仓库中的 [V5 逐题记录](../v5/replay.csv) 复核跨轮差异。`python3 -m experiments.v6.demo` 回放测试题，额外依赖 V3 环境及预测缓存，只输出提示和调度信息。当 Qwen 与原列式冲突时，演示隐藏原列式。
 
 推理过程中曾在 244 题后从已保存记录续跑。评估时校验模型版本、输入指纹、题号唯一性和完整覆盖。[58 个固定前缀检查点](decode_check.csv) 的下一 token 均与 Hugging Face 前向一致。长序列仍可能因数值精度和分批发生变化，V5 的 256 道题在 1,536 上限下有 17 题的选择改变，答对数从 203 变为 201。主表所有方法共享同一份 V6 缓存。
 
-独立历史复核命令为 python3 audit_v6.py --v1 旧版首轮结果路径、python3 check_v3.py 及 python3 check_v4.py。历史复核需要各轮本地缓存，未覆盖原实验。
+独立历史复核命令为 `python3 -m experiments.v6.audit --v1 旧版首轮结果路径`、`python3 -m experiments.v3.check` 及 `python3 -m experiments.v4.check`。历史复核需要各轮本地缓存，未覆盖原实验。

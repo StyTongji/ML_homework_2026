@@ -1,6 +1,8 @@
 # 第三轮实验运行指南
 
-本轮使用原 MathQA 划分，独立保留之前的脚本入口和结果。新输出在 `results/v3/`，汇总在 `docs/v3/`。这一页记录如何运行和核对实验，不修改课程报告。
+[本轮代码](../../experiments/v3/) · [各轮入口](../../experiments/README.md)
+
+本轮使用原 MathQA 划分，保留之前各轮的结果。新输出在 `results/v3/`，汇总在 `docs/v3/`。这一页记录如何运行和核对实验，不修改课程报告。
 
 ## 复现
 
@@ -10,22 +12,22 @@
 python -m pip install -r requirements-v3.txt
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 WORKERS=6
 python -m unittest -v
-python prepare.py
-python -c 'from expand import build; build()'
-python encode_v3.py
-python neural_v3.py
-python agents_v3.py
-python train_v3.py
-python eval_v3.py
-python isolate_v3.py
-python doctor_v3.py
-python transfer_v3.py
-python check_v3.py
-python plot_v3.py
-python infer_v3.py --method dueling --seed 13
+python -m tutor.prepare
+python -m experiments.v2.expand --cache-only
+python -m experiments.v3.encode
+python -m experiments.v3.neural
+python -m experiments.v3.agents
+python -m experiments.v3.train
+python -m experiments.v3.evaluate
+python -m experiments.v3.isolate
+python -m experiments.v3.diagnosis
+python -m experiments.v3.transfer
+python -m experiments.v3.check
+python -m experiments.v3.plot
+python -m experiments.v3.demo --method dueling --seed 13
 ```
 
-- 解压本轮实验包后，已有 3 份公式模型、40 份调度器和原始预测，可直接执行 `python check_v3.py`。检查脚本还需要本地 MathQA，缺少时自动下载。运行 `python infer_v3.py` 另需预训练模型。包内缓存仅供本地复核，请勿直接提交到 GitHub。
+- 将本轮实验包中的缓存和结果放入当前仓库后，已有 3 份公式模型、40 份调度器和原始预测，可直接执行 `python -m experiments.v3.check`。检查脚本还需要本地 MathQA，缺少时自动下载。运行 `python -m experiments.v3.demo` 另需预训练模型。包内缓存仅供本地复核，请勿直接提交到 GitHub。
 - 在线推理支持 `--method dqn`、`double`、`dueling`、`both`。默认用带动作约束的 Dueling，种子 13。加 `--raw` 可关闭约束。自定义输入需要同时传入英文 `--question`、五个字母标记的 `--options` 和一条 `--attempt`，无试算传空字符串。
 - 本机已缓存模型时可使用 `HF_HUB_OFFLINE=1`。模型名 distilroberta-base，固定版本 fb53ab8802853c8e4fbdbcd0529f21fc6f459b2b。也可设置 ENCODER_PATH 指向同版本本地目录。脚本只加载 safetensors 权重。
 - 重跑会替换同名实验文件。更换公式模型或数据后请从相应阶段顺序重建，不要将旧调度器与新的候选缓存混用。
@@ -45,4 +47,4 @@ python infer_v3.py --method dueling --seed 13
 - [独立组件](agents.csv) 中 lex、dense、guided、neural、left、right 分别表示结构检索、语义检索、语义加类别、神经公式、融合读题、融合定位。top1 是与标注公式字符串相同的比例，correct 是匹配选项后的准确率，numeric 是有可解析正确选项的子集上第一个可执行结果的数值准确率，无选项参与求解。topic_ok 为六类数据标签准确率。[执行审计](audit.csv) 的 gold_formula_solves 只用于事后检查，受标注、数字抽取、公式执行和选项解析共同影响。
 - [诊断](feedback.csv) 从测试集筛选标注程序能匹配正确选项、第一步为两个题内数值的四则运算、操作数和结果为正整数等条件的 692 题。各构造正常、替换运算符并重新算对、原结果加一三种试算。衡量与标注首步冲突的预警，不是自然学生错误识别率。
 - [SVAMP 外部测试](svamp.csv) 使用原始 1,000 题，无选项，按排序取首个可执行值，数值容差 1e-6。用于检查求解器迁移，未评估 DQN。与第二轮候选深度不同。
-- [调度参数及耗时](training.csv)、[求解器训练曲线数据](neural_fit.csv)。复核入口 check_v3.py 重新加载三份求解器核对 512 条抽样预测，重放 40 个调度器在验证、测试两组上的有约束与无约束全部记录。
+- [调度参数及耗时](training.csv)、[求解器训练曲线数据](neural_fit.csv)。复核入口 `python3 -m experiments.v3.check` 重新加载三份求解器核对 512 条抽样预测，重放 40 个调度器在验证、测试两组上的有约束与无约束全部记录。

@@ -4,6 +4,19 @@
 
 [实验报告](docs/实验报告.pdf) · [答辩幻灯片](docs/答辩.pdf) · [实验结果](docs/results/)
 
+## 代码导航
+
+从仓库根目录运行命令。第一次使用可先看[快速演示](#快速演示)。复现实验请按[各轮入口与旧脚本对照](experiments/README.md)选择版本。
+
+| 位置 | 内容 |
+|---|---|
+| [tutor/](tutor/) | 数据准备、四个教学角色、DQN 调度与评估 |
+| [tutor/qwen/](tutor/qwen/) | 权重下载、模型加载、提示词和 GPU 解码 |
+| [experiments/](experiments/) | 按 v1 至 v6 存放各轮训练、评测、消融与绘图入口 |
+| [tests/](tests/) | 单元测试和模块导入检查，运行 `python -m unittest -v` |
+| [docs/](docs/) | 实验说明、结果表、图和汇报材料 |
+| `data/`、`results/` | 本地数据和运行产物，仓库仅附带基础演示权重 |
+
 ## 第六轮 · MathQA 全量测试与按需调用 Qwen
 
 [实验说明和复现步骤](docs/v6/README.md) · [方法对比图](docs/v6/comparison.png) · [结果汇总](docs/v6/summary.csv) · [配对置信区间](docs/v6/contrasts.csv) · [训练曲线](docs/v6/curves.png) · [成本消融](docs/v6/cost.png)
@@ -45,6 +58,8 @@
 
 ## 快速演示
 
+以下为第一轮 CPU 演示。第六轮回放需要额外的缓存和权重，见[第六轮运行说明](docs/v6/README.md)。
+
 建议在 Python 3.12 或 3.13 的虚拟环境中运行。只需 CPU，无需外部大模型服务。
 
 ```bash
@@ -61,32 +76,32 @@ python demo.py
 python demo.py --question "60 is what percent of 150 ?" --options "a ) 10 , b ) 20 , c ) 30 , d ) 40 , e ) 50" --attempt "60 / 150 = 0.6"
 ```
 
-## 从头复现
+## 从头复现第一轮
 
 从项目根目录按顺序执行。完整验证依赖训练生成的逐题记录和所有模型权重。
 
 ```bash
-python prepare.py
-python run.py
-python analyze.py
-python verify.py
-python architecture.py
+python -m tutor.prepare
+python -m experiments.v1.train
+python -m experiments.v1.analyze
+python -m experiments.v1.check
+python -m experiments.v1.architecture
 ```
 
 | 文件 | 作用 |
 |---|---|
-| [prepare.py](prepare.py) | 校验原始数据，生成训练、验证、测试三个缓存 |
-| [agents.py](agents.py) | 两路 TF-IDF 检索、公式执行、单步诊断和讲解 |
-| [scheduler.py](scheduler.py) | 三步调度环境、奖励、DQN、经验回放及目标网络 |
-| [run.py](run.py) | 训练 5 组配置 × 3 个随机种子，评估两条固定规则 |
-| [analyze.py](analyze.py) | 生成曲线、配对胜负、分组和错题统计 |
-| [verify.py](verify.py) | 重放保存的策略，核对逐题结果并汇总消融 |
-| [architecture.py](architecture.py) | 独立比较五种检索候选分配方式 |
-| [demo.py](demo.py) 和 [test_project.py](test_project.py) | 交互示例和单元测试 |
+| [tutor/prepare.py](tutor/prepare.py) | 校验原始数据，生成训练、验证、测试三个缓存 |
+| [tutor/agents.py](tutor/agents.py) | 两路 TF-IDF 检索、公式执行、单步诊断和讲解 |
+| [tutor/scheduler.py](tutor/scheduler.py) | 三步调度环境、奖励、DQN、经验回放及目标网络 |
+| [experiments/v1/train.py](experiments/v1/train.py) | 训练 5 组配置 × 3 个随机种子，评估两条固定规则 |
+| [experiments/v1/analyze.py](experiments/v1/analyze.py) | 生成曲线、配对胜负、分组和错题统计 |
+| [experiments/v1/check.py](experiments/v1/check.py) | 重放保存的策略，核对逐题结果并汇总消融 |
+| [experiments/v1/architecture.py](experiments/v1/architecture.py) | 独立比较五种检索候选分配方式 |
+| [demo.py](demo.py) 和 [tests/test_core.py](tests/test_core.py) | 交互示例和单元测试 |
 
-训练默认启动 4 个进程。内存有限时可在 Linux 上使用 `WORKERS=1 python run.py`。绘图默认使用 Noto Sans CJK JP 字体，可在 `analyze.py` 调整。每次运行将覆盖 `results/` 下同名文件，包括演示权重。提交修改时留意该权重是否需要更新。
+训练默认启动 4 个进程。内存有限时可在 Linux 上使用 `WORKERS=1 python -m experiments.v1.train`。绘图默认使用 Noto Sans CJK JP 字体，可在 `experiments/v1/analyze.py` 调整。每次运行将覆盖 `results/` 下同名文件，包括演示权重。提交修改时留意该权重是否需要更新。
 
-## 参考结果
+## 第一轮参考结果
 
 [报告对应的静态结果](docs/results/) 与重新运行生成的 `results/` 分开存放。下表中准确率分母为对应划分的全部题目，未答计错。
 
