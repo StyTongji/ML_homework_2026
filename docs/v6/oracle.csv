@@ -1,0 +1,5 @@
+﻿split,solver,n,any_channel_correct,rule_correct,distinct_options,union_with_qwen
+dev,old,1024,617,611,34,905
+dev,light,1024,638,632,33,910
+test,old,2985,1709,1695,133,2627
+test,light,2985,1786,1771,132,2646

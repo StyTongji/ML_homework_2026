@@ -1,0 +1,5 @@
+{
+  "model": "stable",
+  "threshold": 0.75,
+  "objective_cost": 0.1
+}

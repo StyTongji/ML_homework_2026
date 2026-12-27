@@ -1,0 +1,11 @@
+﻿split,kind,n,threshold,arithmetic,top1,vote,cautious
+dev,reference,1038,0.4,0,25,96,9
+dev,equivalent,678,0.4,0,15,48,5
+dev,operator,1038,0.4,0,897,987,886
+dev,order,292,0.4,0,251,284,246
+dev,arithmetic,1038,0.4,1038,1038,1038,1038
+test,reference,692,0.4,0,13,55,4
+test,equivalent,450,0.4,0,9,30,3
+test,operator,692,0.4,0,593,650,586
+test,order,205,0.4,0,178,197,177
+test,arithmetic,692,0.4,692,692,692,692

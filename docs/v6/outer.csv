@@ -1,0 +1,11 @@
+﻿split,seed,method,diagnosis,friendly,mismatch,route_disagreement,old_prediction_disagreement
+dev,13,masked_dueling,100.0,0.87529296875,0,0,0
+dev,42,masked_dueling,100.0,0.8758789062499999,0,142,3
+dev,87,masked_dueling,100.0,0.8761718749999999,0,408,13
+dev,101,masked_dueling,99.7920997920998,0.8750976562499999,0,301,11
+dev,202,masked_dueling,100.0,0.87529296875,0,39,0
+test,13,masked_dueling,100.0,0.867102177554439,0,0,0
+test,42,masked_dueling,100.0,0.8667001675041875,0,399,10
+test,87,masked_dueling,100.0,0.8673031825795644,0,1154,55
+test,101,masked_dueling,100.0,0.8678056951423785,0,816,46
+test,202,masked_dueling,100.0,0.8672026800670016,0,93,2
