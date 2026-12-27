@@ -1,0 +1,5 @@
+﻿format,n_valid,n_wrong,old_accept_ok,old_catch_err,new_accept_ok,new_catch_err
+standard,100,100,100,100,100,100
+comma_thousand,100,100,0,0,100,100
+percent,100,100,0,0,100,100
+fraction,100,100,0,0,100,100
